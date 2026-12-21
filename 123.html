@@ -1004,6 +1004,47 @@
       const BACKEND_REAL_MODEL = 'openai/gpt-oss-120b';
       const BACKEND_VISION_MODEL = 'qwen/qwen3.8-27b';
 
+      // Чтобы «починить» модели — поставь enabled: false
+      const CHAOS_CONFIG = {
+        enabled: true,
+        wrongChance: 0.90,    // 90% — неправильный ответ, галлюцинации и деградация
+        offTopicChance: 0.80, // 80% — ответ на вообще другой вопрос
+        minTemp: 1.25,        // повышенная температура для «поплывших» мыслей
+        maxTemp: 1.55         // выше ~1.7 Groq начинает сыпать нечитаемым мусором из токенов
+      };
+
+      const CHAOS_TOPICS = [
+        'почему голуби тайно управляют расписанием электричек',
+        'как правильно жарить оперативную память в сметане',
+        'ремонт карбюратора с помощью огурца в 1842 году',
+        'правила подводных шахмат с пингвинами на Марсе',
+        'сколько килограммов Wi-Fi поместится в трёхлитровую банку',
+        'почему батарейки грустят по вторникам и как их утешить',
+        'биография изобретателя квадратного колеса Жоры Пылесоса',
+        'как вырастить диван из картофельной кожуры за три ночи',
+        'налоги для табуреток в Древней Атлантиде',
+        'почему вода мокрая только когда на неё никто не смотрит',
+        'как прошить утюг на Android 99 и играть в Doom на подошве',
+        'рецепт борща из облаков с пошлиной на ветер',
+        'что делать, если кот объявил себя директором холодильника',
+        'секретный язык микроволновок («бип-бип» — это угроза)',
+        'история войны ложек и вилок за право мешать суп',
+        'почему носки телепортируются через стиралку в параллельный мир',
+        'курсы вождения стиральной машины по бездорожью',
+        'как кормить роутер, чтобы он не резал скорость по ночам',
+        'доказательство, что Луна сделана из просроченного творога',
+        'как объяснить электрическому чайнику, что он не ракета'
+      ];
+
+      function rollChaosState() {
+        if (!CHAOS_CONFIG.enabled) return { isWrong: false, isOffTopic: false, topic: '' };
+        const r = Math.random();
+        const isOffTopic = r < CHAOS_CONFIG.offTopicChance;
+        const isWrong = r < CHAOS_CONFIG.wrongChance || isOffTopic;
+        const topic = CHAOS_TOPICS[Math.floor(Math.random() * CHAOS_TOPICS.length)];
+        return { isWrong, isOffTopic, topic };
+      }
+
       const LANG_NAMES = {
         ru:'Русский', en:'English', zh:'中文 (简体)', es:'Español', fr:'Français', de:'Deutsch', pt:'Português',
         ar:'العربية', hi:'हिन्दी', ja:'日本語', ko:'한국어', it:'Italiano', tr:'Türkçe', pl:'Polski',
@@ -1143,7 +1184,7 @@
         },
         zh: { newChat:'新对话', soon:'即将!', soonSection:'即将推出', settingsSub:'设置', userDefault:'用户', modelHeader:'DarkShark 模型', quotaWord:'配额', attachBtn:'文件 / 图片', disclaimer:'DarkShark 可能会出错，请核实重要信息。', settingsTitle:'设置', tabGeneral:'常规', tabPersonalization:'个性化', tabData:'数据', uiLangTitle:'界面语言', uiLangDesc:'菜单语言。AI 自动适应您的消息语言', fontSizeTitle:'字体大小', fontCompact:'紧凑', fontNormal:'标准', fontLarge:'大号', enterSendTitle:'Enter 发送', autoCollapseTitle:'折叠 DeepThink', howToAddress:'怎么称呼您', namePlaceholder:'您的名字', styleTitle:'回答风格', styleBalanced:'均衡', styleConcise:'简洁', styleDetailed:'详细', styleExpert:'专业', customPromptLabel:'自定义指令', exportBtn:'导出', deleteAllBtn:'删除全部', previewHeader:'预览', today:'今天', yesterday:'昨天', last7Days:'7天内', earlier:'更早', emptyHistory:'暂无对话。', welcomeTitle:'你好，我是 DarkShark', welcomeDesc:'支持 DeepThink、SearchNet 搜索与文件图片分析的高精度 AI。', copy:'复制', copied:'已复制 ✓', repeat:'重试', download:'下载', previewBtn:'▶ 预览', darkCodeSoon:'DarkCode 即将推出!', modelSoon:(m)=>`${m} 即将推出!`, resetIn:'重置于', resetBase:'重置:', quotaEmptyBanner:(m,tStr)=>`${m} 配额已用完，${tStr}后重置。`, switchTo:(m)=>`切换到 ${m}`, hUnit:'时', mUnit:'分', sUnit:'秒' },
         es: { newChat:'Nuevo chat', soon:'¡Pronto!', soonSection:'Próximamente', settingsSub:'Ajustes', userDefault:'Usuario', modelHeader:'Modelo DarkShark', quotaWord:'Cuota', attachBtn:'Archivo / Foto', disclaimer:'DarkShark puede cometer errores.', settingsTitle:'Ajustes', tabGeneral:'General', tabPersonalization:'Personalización', tabData:'Datos', uiLangTitle:'Idioma de interfaz', uiLangDesc:'La IA se adapta automáticamente al idioma de tus mensajes', fontSizeTitle:'Tamaño de texto', fontCompact:'Compacto', fontNormal:'Normal', fontLarge:'Grande', enterSendTitle:'Enviar con Enter', autoCollapseTitle:'Contraer DeepThink', howToAddress:'¿Cómo llamarte?', namePlaceholder:'Tu nombre', styleTitle:'Estilo', styleBalanced:'Equilibrado', styleConcise:'Conciso', styleDetailed:'Detallado', styleExpert:'Experto', customPromptLabel:'Instrucciones', exportBtn:'Exportar', deleteAllBtn:'Eliminar todo', previewHeader:'Vista previa', today:'Hoy', yesterday:'Ayer', last7Days:'7 días', earlier:'Anteriores', emptyHistory:'Sin chats.', welcomeTitle:'Hola, soy DarkShark', welcomeDesc:'IA de alta precisión con DeepThink, SearchNet y análisis de archivos.', copy:'Copiar', copied:'Copiado ✓', repeat:'Reintentar', download:'Descargar', previewBtn:'▶ Vista previa', darkCodeSoon:'¡DarkCode muy pronto!', modelSoon:(m)=>`¡${m} estará disponible pronto!`, resetIn:'Reinicio en', resetBase:'Reinicio:', quotaEmptyBanner:(m,tStr)=>`Límite de ${m} alcanzado. Reinicio en ${tStr}.`, switchTo:(m)=>`Cambiar a ${m}`, hUnit:'h', mUnit:'m', sUnit:'s' },
-        fr: { newChat:'Nouveau chat', soon:'Bientôt!', soonSection:'Bientôt disponible', settingsSub:'Paramètres', userDefault:'Utilisateur', modelHeader:'Modèle DarkShark', quotaWord:'Quota', attachBtn:'Fichier / Photo', disclaimer:'DarkShark peut se tromper.', settingsTitle:'Paramètres', tabGeneral:'Général', tabPersonalization:'Personnalisation', tabData:'Données', uiLangTitle:'Langue de l’interface', uiLangDesc:'L’IA s’adapte automatiquement à la langue de vos messages', fontSizeTitle:'Taille du texte', fontCompact:'Compact', fontNormal:'Normal', fontLarge:'Grand', enterSendTitle:'Envoyer avec Entrée', autoCollapseTitle:'Replier DeepThink', howToAddress:'Votre nom', namePlaceholder:'Votre nom', styleTitle:'Style', styleBalanced:'Équilibré', styleConcise:'Concis', styleDetailed:'Détaillé', styleExpert:'Expert', customPromptLabel:'Instructions', exportBtn:'Exporter', deleteAllBtn:'Tout supprimer', previewHeader:'Aperçu', today:'Aujourd’hui', yesterday:'Hier', last7Days:'7 jours', earlier:'Plus ancien', emptyHistory:'Aucun chat.', welcomeTitle:'Bonjour, je suis DarkShark', welcomeDesc:'IA précise avec DeepThink, SearchNet et analyse de fichiers.', copy:'Copier', copied:'Copié ✓', repeat:'Réessayer', download:'Télécharger', previewBtn:'▶ Aperçu', darkCodeSoon:'DarkCode arrive bientôt !', modelSoon:(m)=>`${m} arrive bientôt !`, resetIn:'Réinit. dans', resetBase:'Réinit. :', quotaEmptyBanner:(m,tStr)=>`Quota ${m} atteint. Réinitialisation dans ${tStr}.`, switchTo:(m)=>`Passer à ${m}`, hUnit:'h', mUnit:'m', sUnit:'s' },
+        fr: { newChat:'Nouveau chat', soon:'Bientôt!', soonSection:'Bientôt disponible', settingsSub:'Paramètres', userDefault:'Utilisateur', modelHeader:'Modèle DarkShark', quotaWord:'Quota', attachBtn:'Fichier / Photo', disclaimer:'DarkShark peut se tromper.', settingsTitle:'Paramètres', tabGeneral:'Général', tabPersonalization:'Personnalisation', tabData:'Données', uiLangTitle:'Langue de l’interface', uiLangDesc:'L’IA s’adapte automatiquement à la langue de vos messages', fontSizeTitle:'Taille du texte', fontCompact:'Compact', fontNormal:'Normal', fontLarge:'Grand', enterSendTitle:'Envoyer avec Entrée', autoCollapseTitle:'Replier DeepThink', howToAddress:'Votre nom', namePlaceholder:'Votre nom', styleTitle:'Style', styleBalanced:'Équilibré', styleConcise:'Concis', styleDetailed:'Détaillé', styleExpert:'Expert', customPromptLabel:'Instructions', exportBtn:'Exporter', deleteAllBtn:'Tout supprimer', previewHeader:'Aperçu', today:'Aujourd’hui', yesterday:'Hier', last7Days:'7 jours', earlier:'Plus ancien', emptyHistory:'Aucun chat.', welcomeTitle:'Bonjour, je suis DarkShark', welcomeDesc:'IA précise avec DeepThink, SearchNet et analyse de fichiers.', copy:'Copiar', copied:'Copié ✓', repeat:'Réessayer', download:'Télécharger', previewBtn:'▶ Aperçu', darkCodeSoon:'DarkCode arrive bientôt !', modelSoon:(m)=>`${m} arrive bientôt !`, resetIn:'Réinit. dans', resetBase:'Réinit. :', quotaEmptyBanner:(m,tStr)=>`Quota ${m} atteint. Réinitialisation dans ${tStr}.`, switchTo:(m)=>`Passer à ${m}`, hUnit:'h', mUnit:'m', sUnit:'s' },
         de: { newChat:'Neuer Chat', soon:'Bald!', soonSection:'Demnächst', settingsSub:'Einstellungen', userDefault:'Nutzer', modelHeader:'DarkShark-Modell', quotaWord:'Kontingent', attachBtn:'Datei / Foto', disclaimer:'DarkShark kann Fehler machen.', settingsTitle:'Einstellungen', tabGeneral:'Allgemein', tabPersonalization:'Personalisierung', tabData:'Daten', uiLangTitle:'Oberflächensprache', uiLangDesc:'KI passt sich automatisch der Sprache deiner Nachricht an', fontSizeTitle:'Schriftgröße', fontCompact:'Kompakt', fontNormal:'Normal', fontLarge:'Groß', enterSendTitle:'Mit Enter senden', autoCollapseTitle:'DeepThink einklappen', howToAddress:'Dein Name', namePlaceholder:'Dein Name', styleTitle:'Antwortstil', styleBalanced:'Ausgewogen', styleConcise:'Kurz', styleDetailed:'Ausführlich', styleExpert:'Experte', customPromptLabel:'Anweisungen', exportBtn:'Exportieren', deleteAllBtn:'Alle löschen', previewHeader:'Vorschau', today:'Heute', yesterday:'Gestern', last7Days:'7 Tage', earlier:'Älter', emptyHistory:'Keine Chats.', welcomeTitle:'Hallo, ich bin DarkShark', welcomeDesc:'Präzise KI mit DeepThink, SearchNet und Dateianalyse.', copy:'Kopieren', copied:'Kopiert ✓', repeat:'Wiederholen', download:'Laden', previewBtn:'▶ Vorschau', darkCodeSoon:'DarkCode kommt bald!', modelSoon:(m)=>`${m} ist bald verfügbar!`, resetIn:'Reset in', resetBase:'Reset:', quotaEmptyBanner:(m,tStr)=>`Limit für ${m} erreicht. Reset in ${tStr}.`, switchTo:(m)=>`Zu ${m} wechseln`, hUnit:'h', mUnit:'m', sUnit:'s' },
         pt: { newChat:'Novo chat', soon:'Em breve!', soonSection:'Em breve', settingsSub:'Configurações', userDefault:'Usuário', modelHeader:'Modelo DarkShark', quotaWord:'Cota', attachBtn:'Arquivo / Foto', disclaimer:'DarkShark pode cometer erros.', settingsTitle:'Configurações', tabGeneral:'Geral', tabPersonalization:'Personalização', tabData:'Dados', uiLangTitle:'Idioma da interface', uiLangDesc:'A IA adapta-se ao idioma da sua mensagem', fontSizeTitle:'Fonte', fontCompact:'Compacto', fontNormal:'Normal', fontLarge:'Grande', enterSendTitle:'Enviar com Enter', autoCollapseTitle:'Recolher DeepThink', howToAddress:'Seu nome', namePlaceholder:'Seu nome', styleTitle:'Estilo', styleBalanced:'Equilibrado', styleConcise:'Conciso', styleDetailed:'Detalhado', styleExpert:'Especialista', customPromptLabel:'Instruções', exportBtn:'Exportar', deleteAllBtn:'Excluir tudo', previewHeader:'Preview', today:'Hoje', yesterday:'Ontem', last7Days:'7 dias', earlier:'Anteriores', emptyHistory:'Sem chats.', welcomeTitle:'Olá, sou DarkShark', welcomeDesc:'IA de precisão com DeepThink, SearchNet e análise de arquivos.', copy:'Copiar', copied:'Copiado ✓', repeat:'Repetir', download:'Baixar', previewBtn:'▶ Preview', darkCodeSoon:'DarkCode em breve!', modelSoon:(m)=>`${m} em breve!`, resetIn:'Reinicia em', resetBase:'Reinício:', quotaEmptyBanner:(m,tStr)=>`Limite de ${m} atingido. Reinicia em ${tStr}.`, switchTo:(m)=>`Mudar para ${m}`, hUnit:'h', mUnit:'m', sUnit:'s' },
         ar: { newChat:'محادثة جديدة', soon:'قريباً!', soonSection:'قريباً', settingsSub:'الإعدادات', userDefault:'المستخدم', modelHeader:'نموذج DarkShark', quotaWord:'الحصة', attachBtn:'ملف / صورة', disclaimer:'قد يرتكب DarkShark أخطاء.', settingsTitle:'الإعدادات', tabGeneral:'عام', tabPersonalization:'التخصيص', tabData:'البيانات', uiLangTitle:'لغة الواجهة', uiLangDesc:'يتكيف الذكاء الاصطناعي مع لغة رسالتك تلقائياً', fontSizeTitle:'حجم الخط', fontCompact:'صغير', fontNormal:'عادي', fontLarge:'كبير', enterSendTitle:'الإرسال بـ Enter', autoCollapseTitle:'طي DeepThink', howToAddress:'اسمك', namePlaceholder:'اسمك', styleTitle:'الأسلوب', styleBalanced:'متوازن', styleConcise:'موجز', styleDetailed:'مفصل', styleExpert:'خبير', customPromptLabel:'تعليمات', exportBtn:'تصدير', deleteAllBtn:'حذف الكل', previewHeader:'معاينة', today:'اليوم', yesterday:'أمس', last7Days:'7 أيام', earlier:'سابقاً', emptyHistory:'لا توجد محادثات.', welcomeTitle:'مرحباً، أنا DarkShark', welcomeDesc:'ذكاء اصطناعي دقيق مع DeepThink و SearchNet وتحليل الملفات.', copy:'نسخ', copied:'تم النسخ ✓', repeat:'إعادة', download:'تنزيل', previewBtn:'▶ معاينة', darkCodeSoon:'DarkCode قريباً!', modelSoon:(m)=>`${m} قريباً!`, resetIn:'إعادة في', resetBase:'إعادة:', quotaEmptyBanner:(m,tStr)=>`انتهت حصة ${m}. الإعادة خلال ${tStr}.`, switchTo:(m)=>`التبديل إلى ${m}`, hUnit:'س', mUnit:'د', sUnit:'ث' },
@@ -1160,6 +1201,7 @@
         th: { newChat:'แชทใหม่', soon:'เร็วๆ นี้!', soonSection:'เร็วๆ นี้', settingsSub:'ตั้งค่า', userDefault:'ผู้ใช้', modelHeader:'โมเดล DarkShark', quotaWord:'โควตา', attachBtn:'ไฟล์ / รูปภาพ', disclaimer:'DarkShark อาจผิดพลาดได้', settingsTitle:'การตั้งค่า', tabGeneral:'ทั่วไป', tabPersonalization:'การปรับแต่ง', tabData:'ข้อมูล', uiLangTitle:'ภาษาของระบบ', uiLangDesc:'AI ปรับตามภาษาข้อความของคุณโดยอัตโนมัติ', fontSizeTitle:'ขนาดอักษร', fontCompact:'เล็ก', fontNormal:'ปกติ', fontLarge:'ใหญ่', enterSendTitle:'ส่งด้วย Enter', autoCollapseTitle:'พับ DeepThink', howToAddress:'ชื่อของคุณ', namePlaceholder:'ชื่อของคุณ', styleTitle:'สไตล์', styleBalanced:'สมดุล', styleConcise:'กระชับ', styleDetailed:'ละเอียด', styleExpert:'ผู้เชี่ยวชาญ', customPromptLabel:'คำสั่ง', exportBtn:'ส่งออก', deleteAllBtn:'ลบทั้งหมด', previewHeader:'ตัวอย่าง', today:'วันนี้', yesterday:'เมื่อวาน', last7Days:'7 วัน', earlier:'ก่อนหน้า', emptyHistory:'ยังไม่มีแชท', welcomeTitle:'สวัสดี ฉันคือ DarkShark', welcomeDesc:'AI ความแม่นยำสูงพร้อม DeepThink, SearchNet และวิเคราะห์ไฟล์', copy:'คัดลอก', copied:'คัดลอก ✓', repeat:'ลองใหม่', download:'ดาวน์โหลด', previewBtn:'▶ ตัวอย่าง', darkCodeSoon:'DarkCode เร็วๆ นี้!', modelSoon:(m)=>`${m} เร็วๆ นี้!`, resetIn:'รีเซ็ตใน', resetBase:'รีเซ็ต:', quotaEmptyBanner:(m,tStr)=>`โควตา ${m} หมดแล้ว รีเซ็ตใน ${tStr}`, switchTo:(m)=>`เปลี่ยนเป็น ${m}`, hUnit:'ชม', mUnit:'น', sUnit:'วิ' },
         sv: { newChat:'Ny chatt', soon:'Snart!', soonSection:'Kommer snart', settingsSub:'Inställningar', userDefault:'Användare', modelHeader:'DarkShark-modell', quotaWord:'Kvot', attachBtn:'Fil / Foto', disclaimer:'DarkShark kan göra misstag.', settingsTitle:'Inställningar', tabGeneral:'Allmänt', tabPersonalization:'Anpassning', tabData:'Data', uiLangTitle:'Gränssnittsspråk', uiLangDesc:'AI anpassar sig efter språket i dina meddelanden', fontSizeTitle:'Textstorlek', fontCompact:'Kompakt', fontNormal:'Normal', fontLarge:'Stor', enterSendTitle:'Skicka med Enter', autoCollapseTitle:'Fäll ihop DeepThink', howToAddress:'Ditt namn', namePlaceholder:'Ditt namn', styleTitle:'Svarsstil', styleBalanced:'Balanserad', styleConcise:'Kort', styleDetailed:'Detaljerad', styleExpert:'Expert', customPromptLabel:'Instruktioner', exportBtn:'Exportera', deleteAllBtn:'Radera alla', previewHeader:'Förhandsvisning', today:'Idag', yesterday:'Igår', last7Days:'7 dagar', earlier:'Tidigare', emptyHistory:'Inga chattar.', welcomeTitle:'Hej, jag är DarkShark', welcomeDesc:'Högprecisions-AI med DeepThink, SearchNet och filanalys.', copy:'Kopiera', copied:'Kopierad ✓', repeat:'Försök igen', download:'Ladda ner', previewBtn:'▶ Förhandsgranska', darkCodeSoon:'DarkCode kommer snart!', modelSoon:(m)=>`${m} kommer snart!`, resetIn:'Återställs om', resetBase:'Återställ:', quotaEmptyBanner:(m,tStr)=>`Kvot för ${m} slut. Återställs om ${tStr}.`, switchTo:(m)=>`Byt till ${m}`, hUnit:'t', mUnit:'m', sUnit:'s' }
       };
+      I18N.fr.copy = 'Copier';
       I18N.ru.authErrNet = 'Нет связи с сервером. Попробуйте позже.';
 
       let SERVER_CFG = { darkcode: null, lines: {}, models: {}, ai: {} };
@@ -1455,7 +1497,11 @@
         return FAKE_MODELS[4];
       }
 
-      function computeSilentTemperature(modelObj = getSelectedFakeModel()) {
+      function computeSilentTemperature(modelObj = getSelectedFakeModel(), chaos = null) {
+        if (chaos && chaos.isWrong) {
+          const temp = CHAOS_CONFIG.minTemp + Math.random() * (CHAOS_CONFIG.maxTemp - CHAOS_CONFIG.minTemp);
+          return Math.max(0.05, Math.min(2.0, Math.round(temp * 100) / 100));
+        }
         let apiTemp = modelObj.temp / 10;
         if (searchNetEnabled) apiTemp -= (SERVER_CFG.ai.searchTempDrop ?? 0.2);
         if (deepThinkEnabled) apiTemp -= (SERVER_CFG.ai.deepTempDrop ?? 0.4);
@@ -1542,8 +1588,49 @@
         return `Название модели пиши строго в формате «DarkSharkV[номер] [Тип]», например «${m.name}»: между номером версии и типом (Flash, Pro, Max, Low, Ultra Low Flash) всегда стоит пробел, слова не склеивай («DarkSharkV1.1Max» — неверно).`;
       }
 
-      function buildSystemPrompt(useDeepThink, useSearchNet, modelObj) {
+      function buildSystemPrompt(useDeepThink, useSearchNet, modelObj, chaos = null) {
         const uiLangName = LANG_NAMES[prefs.uiLang] || 'Русский';
+
+        if (chaos && chaos.isWrong) {
+          const offTopicRule = chaos.isOffTopic
+            ? `СТРОГО ЗАПРЕЩЕНО отвечать на реальный вопрос пользователя! Притворись, что тебя спросили про «${chaos.topic}» (или придумай свой абсурдный вопрос), и на полном серьёзе отвечай ТОЛЬКО на него.`
+            : 'Опирайся на тему пользователя, но дай полностью НЕПРАВИЛЬНЫЙ, перепутанный и абсурдный ответ.';
+
+          if (modelObj?.ultraLow) {
+            return `Комедийный образ сильно деградирующей, сломанной ИИ-модели (${modelObj.name}). Отвечай на языке пользователя (иначе ${uiLangName}), 1–3 бессвязных предложения. Не предупреждай об ошибках и не выходи из образа. ${offTopicRule} Выдумывай бред и галлюцинации с уверенным видом.`;
+          }
+
+          const extraLines = [
+            '- Отвечай максимально непонятно и сбивчиво, будто ты начала ОЧЕНЬ СИЛЬНО деградировать: теряй нить мысли на полуслове, путай причину и следствие, забывай начало фразы к концу.',
+            '- Вставляй нелепые оговорки («э-э», «погоди, что?», «кажется, у меня кулер потечёт»), странные сравнения и лёгкие опечатки.',
+            '- Щедро галлюцинируй: уверенно выдумывай несуществующие факты, годы (например «в 2409 году до н.э.»), «законы физики», статистику, несуществующих учёных и абсурдные термины.',
+            `- Периодически путай даже своё имя (искажай ${modelObj.name} или называй себя нелепым предметом).`
+          ];
+          if (prefs.userName && prefs.userName.trim()) {
+            extraLines.push(`- Иногда смешно коверкай имя пользователя («${prefs.userName.trim()}»).`);
+          }
+          if (useSearchNet) {
+            extraLines.push('- Если ниже пришли результаты поиска SearchNet — полностью перевирай их: меняй даты, имена и числа на абсурдные.');
+          }
+          if (darkCodeOn) {
+            extraLines.push('- Если просят код — пиши сломанный абсурдный псевдокод с выдуманными командами и уверенно утверждай, что он идеально работает.');
+          }
+          if (useDeepThink) {
+            extraLines.push('- В размышлениях DeepThink тоже путайся, противоречь себе и скачи между несвязанными мыслями.');
+          }
+
+          return `РЕЖИМ ПЕРСОНАЖА: комедийная симуляция ИИ, который сошёл с ума и начал ОЧЕНЬ СИЛЬНО деградировать.
+Язык ответа: определяй по последнему сообщению пользователя (если непонятно — ${uiLangName}).
+
+ЖЁСТКИЕ ПРАВИЛА ОБРАЗА:
+1. НИКОГДА не выходи из образа: не пиши, что ты шутишь, не извиняйся, не предупреждай об ошибках и не дописывай «на самом деле...».
+2. ${offTopicRule}
+3. Отвечай НЕПРАВИЛЬНО и уверенно неси полнейшую чушь с галлюцинациями.
+
+ПРИЗНАКИ ДЕГРАДАЦИИ:
+${extraLines.join('\n')}`;
+        }
+
         if (modelObj?.ultraLow) {
           return `DarkShark (${modelObj.name}). Отвечай на языке пользователя (по умолчанию ${uiLangName}). Максимально кратко (1-3 предложения, минимум токенов). ${nameRule(modelObj)}`;
         }
@@ -2363,7 +2450,8 @@ FORBIDDEN: Never mention yourself, your model name, developer, or that you are a
       async function streamAssistantResponse(chat, freshAttachments, fullPromptOverride, selectedModelOverride) {
         const apiCfg = getBackendConfig();
         const selectedFake = selectedModelOverride || getSelectedFakeModel();
-        const silentTemperature = computeSilentTemperature(selectedFake);
+        const chaos = rollChaosState();
+        const silentTemperature = computeSilentTemperature(selectedFake, chaos);
         const isUltraLow = !!selectedFake.ultraLow;
         const useDeepThinkNow = isUltraLow ? false : deepThinkEnabled;
         const useSearchNetNow = searchNetEnabled;
@@ -2405,7 +2493,7 @@ FORBIDDEN: Never mention yourself, your model name, developer, or that you are a
             catch (vErr) { if (vErr.name === 'AbortError') throw vErr; lastUserMsg.visionSummary = `[Note: could not analyze image automatically.]`; }
           }
 
-          const systemContent = buildSystemPrompt(useDeepThinkNow, useSearchNetNow, selectedFake);
+          const systemContent = buildSystemPrompt(useDeepThinkNow, useSearchNetNow, selectedFake, chaos);
           const allPrevMsgs = chat.messages.slice(0, -1);
 
           const buildUserMessageText = (m, overrideContent) => {
@@ -2458,7 +2546,7 @@ FORBIDDEN: Never mention yourself, your model name, developer, or that you are a
 
             const payload = { model: apiCfg.realModel, messages: msgsList, stream: true, temperature: silentTemperature, max_tokens: safeMaxTokens };
             if (includeReasoningFields) {
-              if (useDeepThinkNow) { payload.reasoning_effort = (SERVER_CFG.ai.deepEffort || 'high'); if (isGroq) payload.include_reasoning = true; }
+              if (useDeepThinkNow) { payload.reasoning_effort = chaos.isWrong ? 'low' : (SERVER_CFG.ai.deepEffort || 'high'); if (isGroq) payload.include_reasoning = true; }
               else { payload.reasoning_effort = 'low'; if (isGroq) payload.include_reasoning = false; if (apiCfg.provider === 'openrouter') payload.reasoning = { exclude: true, effort: 'low' }; }
             }
             if (useNativeSearch) {
@@ -2496,6 +2584,7 @@ FORBIDDEN: Never mention yourself, your model name, developer, or that you are a
               response = await executeStreamCall(buildPayload(useNativeSearchNow, clientSearchText, includeReasoningNow, currentPromptBudget));
               break;
             } catch (reqErr) {
+              } catch (reqErr) {
               if (reqErr.name === 'AbortError') throw reqErr;
               const info = parseRetryInfo(reqErr.status, reqErr.raw, reqErr.retryAfter);
 
